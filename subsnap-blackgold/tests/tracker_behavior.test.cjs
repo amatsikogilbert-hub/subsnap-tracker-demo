@@ -47,7 +47,7 @@ async function makeApp(rpcResult) {
     supabase:{createClient:()=>client},confirm:()=>true};
   const context={window,document,console,crypto:crypto.webcrypto,Date,Math,Number,JSON,Error,Promise,
     setTimeout,clearTimeout,queueMicrotask,Blob,URL};
-  vm.runInNewContext(fs.readFileSync(path.join(root,'app.js'),'utf8'),context,{filename:'app.js'});
+  vm.runInNewContext(fs.readFileSync(path.join(root,'app.min.js'),'utf8'),context,{filename:'app.min.js'});
   await new Promise(resolve=>setImmediate(resolve));
   return {get,client};
 }
