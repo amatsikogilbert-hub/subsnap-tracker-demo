@@ -6,7 +6,7 @@ A separate, responsive visual layer for the tracker-only SubSnap app. It keeps t
 
 - Serve this folder over HTTPS; `index.html` is the entry page. Supabase JS is loaded from a version-pinned jsDelivr URL with SRI verification.
 - `config.js` intentionally contains placeholder values. To connect an independently reviewed Supabase project, use only its HTTPS project URL and public anon/publishable key. Never place a `service_role` key in browser code.
-- The app requires the existing `user_state` table and `save_user_state` RPC contract. This visual folder does not deploy or configure a backend. Review and apply the owner-scoped migration from the parent tracker project through your normal reviewed Supabase deployment process; verify Auth, RLS, and two-user isolation before using real account data.
+- The app requires the existing `user_state` table and `save_user_state` RPC contract. This visual folder and GitHub branch do not bundle, deploy, or configure a backend migration. Obtain and review the owner-scoped migration from the tracker-only source project, apply it through your normal reviewed Supabase deployment process, and verify Auth, RLS, and two-user isolation before using real account data.
 - Keep any downloaded account backup private.
 
 ## Checks
