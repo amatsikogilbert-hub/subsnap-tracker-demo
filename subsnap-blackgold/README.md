@@ -11,4 +11,4 @@ A separate, responsive visual layer for the tracker-only SubSnap app. It keeps t
 
 ## Checks
 
-Run `node --check app.js`, `node --check app.min.js`, `node --check core.js`, and `node tests/tracker_behavior.test.cjs` from this folder. The behavior test covers renewal date clamping, backup validation and limits, unsaved-draft retention after save failure, and stale-revision conflict protection. These are local simulated checks, not a live browser, Supabase, or backend deployment test.
+Run `node --check app.min.js`, `node --check core.js`, and `node tests/tracker_behavior.test.cjs` from this folder. The behavior test covers renewal date clamping, backup validation and limits, unsaved-draft retention after save failure, and stale-revision conflict protection. These are local simulated checks, not a live browser, Supabase, or backend deployment test.
