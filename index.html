@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Private, account-based subscription tracking with SubSnap.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; connect-src 'self' https://*.supabase.co wss://*.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <title>SubSnap — subscription tracker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <main class="wrap">
+    <header>
+      <h1>💸 SubSnap</h1>
+      <div class="hbtns"><span id="accountEmail" class="muted"></span><button id="logoutBtn" class="ghost" type="button" hidden>Log out</button></div>
+    </header>
+
+    <section id="authPanel" class="auth-card" aria-labelledby="authTitle">
+      <h2 id="authTitle">Sign in to SubSnap</h2>
+      <p class="muted">Your subscription data is stored in your account, not in this browser.</p>
+      <form id="authForm">
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="email" required maxlength="254">
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128">
+        <div class="row auth-actions">
+          <button class="primary" type="submit" id="signInBtn">Sign in</button>
+          <button class="secondary" type="button" id="signUpBtn">Create account</button>
+        </div>
+      </form>
+      <p id="authMessage" class="notice" role="status" aria-live="polite">Use the same email you registered with.</p>
+      <p class="fine">Email confirmation may be required, depending on the Supabase project settings.</p>
+    </section>
+
+    <section id="lockedPanel" class="auth-card" hidden aria-live="polite">
+      <h2 id="lockedTitle">Supabase setup needed</h2>
+      <p id="lockedText" class="muted">Connect a Supabase project to load account data.</p>
+      <button id="retryBtn" class="secondary" type="button" hidden>Retry</button>
+    </section>
+
+    <section id="appPanel" hidden>
+      <div id="conflictNotice" class="notice" role="alert" hidden><span id="conflictText"></span><button id="reloadLatestBtn" class="secondary" type="button">Reload latest (discard draft)</button></div>
+      <div class="hero"><small>You spend each month</small><b id="monthly">UGX 0</b><small id="yearly">That is UGX 0 a year</small></div>
+      <div class="summary">
+        <div class="stat"><small>Active subscriptions</small><b id="count">0</b></div>
+        <div class="stat"><small>Renewing in 7 days</small><b id="soonCount">0</b></div>
+      </div>
+      <div class="tip" id="tip">Add a subscription to get started.</div>
+      <div class="budget">
+        <b>🎯 Monthly budget</b>
+        <div class="hint" id="budgetHint">Set a limit for subscriptions and see when you go over it.</div>
+        <div class="row" style="margin-top:10px"><input id="budget" type="number" min="0" step="0.01" placeholder="e.g. 50000" aria-label="Monthly budget"><button class="primary" id="setBudgetBtn" type="button">Set budget</button></div>
+        <div class="meter" id="meterWrap" hidden><div id="meter"></div></div>
+      </div>
+      <div class="chart" id="chart" hidden></div>
+      <input class="search" id="search" placeholder="🔍 Search your subscriptions" aria-label="Search subscriptions">
+      <div class="tools">
+        <select id="sort" aria-label="Sort subscriptions"><option value="date">Sort: Next renewal</option><option value="price">Sort: Highest price</option><option value="name">Sort: Name</option></select>
+        <select id="filter" aria-label="Filter category"><option value="all">All categories</option><option>Streaming</option><option>Music</option><option>Software</option><option>Fitness</option><option>Gaming</option><option>News</option><option>Cloud</option><option>Other</option></select>
+      </div>
+      <div id="list" aria-live="polite"></div>
+      <div class="export-actions"><button class="ghost" id="exportBtn" type="button">⬇ Export data</button><button class="ghost" id="importBtn" type="button">⬆ Import data</button><button class="ghost" id="helpBtn" type="button">❔ How it works</button></div>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+      <footer>Account data is loaded from and saved to Supabase. Keep exported backups private.<br>SubSnap tracks subscriptions; it does not cancel them for you.</footer>
+      <button class="fab" id="addBtn" type="button">＋ Add subscription</button>
+    </section>
+  </main>
+
+  <div class="modal" id="editModal" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <form class="sheet" id="subForm">
+      <h2 id="sheetTitle">New subscription</h2>
+      <div><label for="name">What is it called?</label><input id="name" required maxlength="80" placeholder="Netflix, Spotify, Gym…"></div>
+      <div class="row">
+        <div><label for="price">Price</label><input id="price" type="number" min="0" max="1000000000" step="0.01" required placeholder="e.g. 12000"></div>
+        <div><label for="cycle">Billing cycle</label><select id="cycle"><option value="monthly">Every month</option><option value="yearly">Every year</option><option value="weekly">Every week</option></select></div>
+      </div>
+      <div class="row">
+        <div><label for="category">Category</label><select id="category"><option>Streaming</option><option>Music</option><option>Software</option><option>Fitness</option><option>Gaming</option><option>News</option><option>Cloud</option><option>Other</option></select></div>
+        <div><label for="date">Next payment date</label><input id="date" type="date" required></div>
+      </div>
+      <button class="primary" type="submit">Save subscription</button><button class="ghost" id="cancelEditBtn" type="button">Cancel</button>
+    </form>
+  </div>
+
+  <div class="modal" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="sheet"><h2 id="helpTitle">How to use SubSnap</h2><p>Add subscriptions, set their next payment date, and the dashboard estimates your monthly and yearly spend. Pause entries to exclude them from totals; delete here only after managing the service itself.</p><p><b>Data:</b> subscription state is stored in the Supabase <code>user_state</code> row for your authenticated user. Export creates a local backup file; import replaces the current list after confirmation.</p><p><b>Access:</b> Supabase Auth identifies your account; database row-level security permits only authenticated access to your own row.</p><button id="closeHelpBtn" class="primary" type="button">Got it</button></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js" integrity="sha384-AkNSQdptcXlJ0/NBZc4qGk86cDVXcCevwoWgEKIpHOEfbvlXGLlIkimQtONt8KNf" crossorigin="anonymous"></script>
+  <script src="config.js"></script>
+  <script src="core.js"></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
